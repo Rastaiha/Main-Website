@@ -58,6 +58,12 @@ MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_URL = "/media/"
 TINYMCE_DEFAULT_CONFIG = {
     "directionality": "rtl",
+    "relative_urls": False,
+    "remove_script_host": True,
+    "promotion": False,
+    "menubar": False,
+    "toolbar": "undo redo | blocks | bold italic | bullist numlist | link image | alignright aligncenter alignleft | code",
+    "content_style": "body {font: 16px/2 Tahoma,sans-serif;} img {max-width:100%;height:auto}",
     "height": 400,
     "plugins": "link image lists code",
     "license_key": "gpl",

@@ -6,7 +6,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const label = document.createElement("label");
     label.textContent = "افزودن عکس به متن ";
     label.append(input);
-    field.parentElement.append(label);
+    const box=document.createElement("div");
+    box.className="editor-upload";
+    field.parentElement.classList.add("editor-row");
+    field.parentElement.append(box);
+    box.append(label);
     const status = document.createElement("span");
     status.setAttribute("role","status");
     label.after(status);
@@ -22,10 +26,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const result = await response.json();
         if (!response.ok) throw new Error(result.error);
         const editor = window.tinymce.get(field.id);
+        editor.focus();
         editor.insertContent(editor.dom.createHTML("img",{src:result.location,alt:""}));
         status.textContent = "عکس به متن اضافه شد.";
-      } catch {
-        status.textContent = "بارگذاری انجام نشد. تصویر معتبر تا ۵ مگابایت انتخاب کنید.";
+      } catch (error) {
+        status.textContent = error.message && /[آ-ی]/.test(error.message) ? error.message : "بارگذاری انجام نشد. دسترسی و اتصال را بررسی کنید.";
       } finally {
         input.disabled = false;
         input.value = "";

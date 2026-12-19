@@ -303,3 +303,76 @@ class ManagementTests(TestCase):
         item.kamva_url = "https://kamva.academy/example"
         item.save()
         self.assertContains(self.client.get(path), item.kamva_url)
+
+
+class EditorRegressionTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser("editor"))
+
+    def test_edit_archived_comment(self):
+        post = BlogPost.objects.create(title="خبر", text="متن", summary="خلاصه")
+        comment = Comment.objects.create(
+            post=post, email="", author_name="مینا", text="پیام"
+        )
+        payload = dict(author_name="مینا", text="ویرایش", post=post.pk)
+        page = self.client.post(
+            reverse("admin:blog_comment_change", args=[comment.pk]), payload
+        )
+        self.assertEqual(page.status_code, 302)
+        comment.refresh_from_db()
+        self.assertFalse(comment.show)
+        self.assertEqual(comment.text, "ویرایش")
+        self.assertEqual(comment.email, "")
+        self.assertEqual(
+            self.client.post("/blog/submit_c_r/", payload).status_code, 400
+        )
+
+    def test_event_persian_date(self):
+        from django.contrib import admin
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/")
+        request.user = get_user_model()(is_staff=True, is_superuser=True)
+        EventForm = admin.site.get_model_admin(Event).get_form(request)
+
+        form = EventForm(
+            data=dict(
+                name="گردهمایی",
+                location="تهران",
+                description="متن",
+                date_0="۱۴۰۴/۰۵/۱۲",
+                date_1="۱۷:۳۰",
+            )
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(
+            Event.objects.get(pk=form.save().pk).date.strftime("%Y-%m-%d %H:%M"),
+            "1404-05-12 17:30",
+        )
+
+    def test_invalid_category(self):
+        for url in ["a/b", "submit_c_r"]:
+            self.client.post(
+                reverse("admin:blog_category_add"), dict(title="دسته", url=url)
+            )
+            self.assertFalse(Category.objects.filter(url=url).exists())
+
+    def test_admin_unsubscribe(self):
+        user = Subscriber.objects.create(email="someone@example.org")
+        issue = EmailText.objects.create(subject="خبر", text="متن")
+        self.assertTrue(issue.enqueue())
+        path = reverse("admin:newsletter_subscriber_change", args=[user.pk])
+        self.assertEqual(
+            self.client.post(
+                path, dict(email=user.email, unsubscribed="on")
+            ).status_code,
+            302,
+        )
+        user.refresh_from_db()
+        self.assertIsNotNone(user.date_unsubscribed)
+        self.assertEqual(Delivery.objects.get().status, "skipped")
+        old = user.unique_id
+        self.client.post(path, dict(email=user.email))
+        user.refresh_from_db()
+        self.assertNotEqual(user.unique_id, old)
+        self.assertIsNone(user.date_unsubscribed)

@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 
 from apps.doc.admin import DocumentInline
@@ -30,8 +31,36 @@ class EventPhotoAdmin(admin.ModelAdmin):
         )
 
 
+class EventForm(forms.ModelForm):
+    class Meta:
+        model = Event
+        fields = "__all__"
+        help_texts = {
+            "date": "تاریخ شمسی و ساعت تهران را وارد کنید. نمونه: ۱۴۰۴/۰۵/۱۲ و ۱۷:۳۰"
+        }
+
+    def __init__(self, data=None, *args, **kwargs):
+        if data is not None:
+            data = data.copy()
+            prefix = kwargs.get("prefix")
+            for part in ("date_0", "date_1"):
+                key = f"{prefix}-{part}" if prefix else part
+                if key in data:
+                    data[key] = (
+                        data[key]
+                        .strip()
+                        .translate(
+                            str.maketrans(
+                                "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩/", "01234567890123456789-"
+                            )
+                        )
+                    )
+        super().__init__(data, *args, **kwargs)
+
+
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
+    form = EventForm
     list_display = ["name", "when", "location", "kamva"]
     ordering = ["-date"]
     fieldsets = [

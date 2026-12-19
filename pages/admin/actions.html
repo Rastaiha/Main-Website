@@ -1,0 +1,3 @@
+{% extends "admin/actions.html" %}
+{% block actions-form %}{% for field in action_form %}{% if field.label %}<label>عملیات گروهی {{ field }}</label>{% else %}{{ field }}{% endif %}{% endfor %}{% endblock %}
+{% block actions-submit %}<button class="button" type="submit" name="index" value="{{ action_index|default:0 }}">اجرا</button>{% endblock %}

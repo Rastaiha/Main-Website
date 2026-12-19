@@ -13,6 +13,8 @@ from apps.members.views import members
 from apps.newsletter import views as mail
 from apps.shortener.views import go
 
+from . import admin_access  # noqa: F401
+
 admin.site.site_header = "مدیریت رستا"
 admin.site.site_title = "رستا"
 admin.site.index_template = "admin/overview.html"

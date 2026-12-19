@@ -12,6 +12,9 @@ class HomepageData(models.Model):
     )
     video_url = models.URLField(verbose_name="لینک ویدئو", null=True, blank=True)
 
+    def __str__(self):
+        return f"معرفی رستا (نسخهٔ {self.pk})"
+
 
 class UpcomingEvent(models.Model):
     class Meta:

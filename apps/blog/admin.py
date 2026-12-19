@@ -1,10 +1,29 @@
+from django import forms
 from django.contrib import admin
 
 from apps.doc.admin import DocumentInline
 
 from .models import BlogPost, Category, Comment, Reply
 
-admin.site.register(Category)
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = "__all__"
+
+    def clean_url(self):
+        value = self.cleaned_data["url"]
+        if value in {".", "..", "submit_c_r"} or any(c in value for c in "/?#\\"):
+            raise forms.ValidationError(
+                "برای دسته‌بندی یک نام کوتاه بدون نشانی کامل یا اسلش وارد کنید."
+            )
+        return value
+
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    form = CategoryForm
+    list_display = ["title", "url"]
 
 
 @admin.register(BlogPost)
@@ -35,3 +54,7 @@ class DiscussionAdmin(admin.ModelAdmin):
     list_filter = ["show"]
     search_fields = ["author_name", "text"]
     actions = [publish]
+
+    def get_readonly_fields(self, request, obj=None):
+        # The public archive has no private addresses for historical comments.
+        return ("email",) if obj and not obj.email else ()

@@ -65,20 +65,16 @@ div.breadcrumbs a:hover{color:#092f50;text-decoration:underline}
 .wing img{width:54%;filter:brightness(0) invert(1)}
 .wing:before,.wing:after{content:"";position:absolute;width:110%;aspect-ratio:1;border:1px solid #ffffff26;border-radius:50%;box-shadow:0 0 0 32px #ffffff08,0 0 0 65px #ffffff06;top:-50%;left:-46%}
 .wing:after{top:72%;left:30%}
-#content .module h2,#content .module caption,#changelist-filter h2{letter-spacing:0;font-size:15px;font-weight:700;padding:12px 18px;border-radius:12px 12px 0 0}
+#content .module h2,#content .module caption{letter-spacing:0;font-size:15px;font-weight:700;padding:12px 18px;border-radius:12px 12px 0 0}
 #content .module{min-width:0}
 #content .form-row{padding:16px;overflow-wrap:anywhere}
 #content .form-row label{font-size:15px}
 #content .form-row input:not([type=checkbox],[type=radio]),#content .form-row textarea,#content select,#toolbar input{box-sizing:border-box;max-width:100%;border-radius:8px;min-height:38px;font-size:15px;padding:7px 10px}
 #content input:focus-visible,#content textarea:focus-visible,#content select:focus-visible{outline:2px solid #4898db;outline-offset:1px}
 #content input[type=url],#content input[type=email]{direction:ltr}
-#content .object-tools a,#content .submit-row input,#content .submit-row a{border-radius:8px;font-size:14px;letter-spacing:0}
-#content .object-tools a{background-color:#0959a4;padding-block:9px}
-#content .object-tools{margin-top:-56px}
 #content #changelist{overflow:hidden}
 #changelist .changelist-form-container{min-width:0}
 #changelist #toolbar{padding:14px}
-#changelist-filter{background:#f9fbfe}
 #changelist table thead th,#changelist table tbody :is(td,th){font-size:14px;line-height:1.65}
 #changelist table tbody :is(td,th){padding:12px 10px;vertical-align:middle}
 #content .results,#content .tabular{overflow-x:auto}
@@ -89,9 +85,6 @@ div.breadcrumbs a:hover{color:#092f50;text-decoration:underline}
 #sections{display:none;position:static;min-height:0;max-height:60vh;flex:auto;width:100%}
 #sections.open{display:block}
 #menu-trigger{display:block}
-#content .object-tools{margin:0 0 14px;float:none;display:flex;flex-wrap:wrap;gap:8px}
-#content .object-tools li{margin:0;height:auto}
-#content .object-tools a{height:auto}
 }
 @media(max-width:700px){
 .wing{display:none}.entry{display:block;max-width:420px;margin:auto}
@@ -107,8 +100,6 @@ div.breadcrumbs a:hover{color:#092f50;text-decoration:underline}
 .task{gap:7px;font-size:14px}
 .task small{font-size:12px}
 #content .form-row{padding:12px}
-#content #changelist{flex-direction:column}
-#changelist-filter{width:auto;margin:0;flex:auto}
 }
 #content .form-row .datetime{min-width:0;max-width:100%;margin-inline:0}
 #content .datetime input:not([type=checkbox],[type=radio]){width:9em!important;max-width:60%;direction:ltr}
@@ -124,7 +115,6 @@ div.breadcrumbs a:hover{color:#092f50;text-decoration:underline}
 #content .form-row .datetime{width:100%}
 #content .form-row .datetime input{margin-bottom:6px}
 #content .form-row .datetime .datetimeshortcuts{white-space:nowrap}
-#content .object-tools a{line-height:1.55}
 }
 
 #content .form-row,#content .form-row>div,#content .form-row .flex-container{min-width:0;box-sizing:border-box;max-width:100%}
@@ -135,3 +125,105 @@ div.breadcrumbs a:hover{color:#092f50;text-decoration:underline}
 #content .form-row.field-date label{display:block}
 #content .form-row .time{margin-top:8px}
 }
+#content .form-row .editor-row{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;min-width:0}
+#content .editor-row .tox-tinymce{width:100%!important;box-sizing:border-box}
+#content .editor-row label{width:auto;padding:0;float:none}
+#content .editor-upload label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#content .editor-upload input[type=file]{padding:4px;max-width:100%}
+#content .editor-upload input::file-selector-button{font:inherit;background:#e8f4ff;color:#0959a4;border:none;border-radius:7px;padding:6px 12px;cursor:pointer}
+#content .editor-upload [role=status]{display:block;margin-block:4px}
+
+/* Shared page headings and actions */
+#content .panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 20px;min-height:44px}
+#content .panel-title h1,#content .panel-title p{margin:0;overflow-wrap:anywhere}
+.panel-title p{color:var(--body-quiet-color)}
+.panel-title small{font-size:14px;color:var(--primary);background:#e2effd;border-radius:7px;vertical-align:middle;padding:2px 10px}
+#content .panel-title .object-tools{float:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#content .panel-title .object-tools li{float:none;height:auto;margin:0;padding:0}
+#content .panel-title .object-tools a,#content .submit-row :is(input,a),#content #toolbar input[type=submit],#content .actions .button,#content .paginator input[type=submit],.dash .new-links a{box-sizing:border-box;font:700 14px/1.6 var(--font-family-primary);min-height:42px;padding:10px 16px;box-shadow:none;border:1px solid #c8dcec;border-radius:9px;letter-spacing:0;background:#f6faff;color:#0959a4;cursor:pointer;height:auto;text-align:center}
+#content .panel-title .object-tools .addlink,#content .submit-row input.default,#content .paginator input[type=submit],#content #toolbar input[type=submit],.dash .new-links a:first-child{background:#0959a4;color:white;border-color:#0959a4}
+#content .panel-title .addlink::before{content:"＋ ";font-weight:800}
+#content .submit-row a.deletelink{background:#fff7f7;border-color:#f5c7c7;color:#a42c38}
+#content .submit-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#content .submit-row :is(input,a){margin:0}
+#content .submit-row .deletelink{margin-inline-start:auto}
+#content :is(.panel-title .object-tools a,.submit-row input,.submit-row a,#toolbar input[type=submit],.actions .button,.new-links a):hover{filter:brightness(.93)}
+/* Lists */
+#content #changelist{display:flex;flex-direction:column;align-items:stretch}
+#content #changelist .changelist-form-container{width:100%;margin:0}
+.panel-query{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 20px;border-bottom:1px solid var(--hairline-color)}
+#content #changelist .panel-query #toolbar{flex:1 1 270px;min-width:0;padding:0;border:0}
+.panel-filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+#content .panel-filters label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.panel-filters label{display:grid;gap:6px;max-width:100%;min-width:0;font:600 14px var(--font-family-primary);color:var(--body-fg)}
+#content .panel-filters select{width:100%;min-width:135px;max-width:255px}
+.panel-filters a{line-height:38px;font-size:14px}
+#content #changelist #toolbar,#content #changelist .actions,#content #changelist .paginator{padding:14px 20px;background:white;margin:0;border-color:var(--hairline-color)}
+#content #changelist-search>div,#content #changelist .actions,#content #changelist .actions label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#content #changelist .actions select,#content #toolbar #searchbar{margin:0;height:42px;background:#fff;box-shadow:none;border:1px solid #c9daea}
+#content #toolbar #searchbar{flex:1;min-width:110px;max-width:460px}
+#content #changelist .actions label{max-width:100%;min-width:0;color:var(--body-fg);font:600 14px var(--font-family-primary)}
+#content #changelist .actions select{flex:1;min-width:105px;width:230px}
+#content #changelist .actions .action-counter{font-size:13px;margin:0}
+#content #changelist table thead th{background:#edf5fc;color:#163d60;font-weight:700;padding-block:5px}
+#content #changelist table tbody tr{background:white}
+#content #changelist table tbody tr:is(:hover,.selected){background:#f1f8ff}
+#content #changelist table th a{font-weight:600}
+#content #changelist .no-results{text-align:center;color:#506981;padding:64px 14px;margin:0}
+#content #changelist .no-results+.paginator{display:none}
+/* Forms */
+#content fieldset.module>h2,#content .inline-group h2,#content .module caption{background:#eaf3fc;color:#103e68;border-bottom:1px solid #dae7f3;font-weight:700;font-size:16px}
+#content .aligned .form-row .flex-container:not(.checkbox-row,.form-multiline):not(:has(.fieldBox)){flex-direction:column;align-items:stretch;gap:8px}
+#content .aligned .form-row label:not(.vCheckboxLabel){float:none;text-align:right;width:auto;padding:0;margin:0;max-width:100%;color:#153957;font-weight:600;line-height:1.75}
+#content .aligned .form-row label.required:after{content:" *";display:inline;width:auto;color:#a42c38}
+#content .aligned .form-row :is(.help,.errorlist,.readonly,.file-upload,.datetime,.time,.related-widget-wrapper){margin-inline:0;padding-inline:0;float:none;max-width:100%;overflow-wrap:anywhere}
+#content .aligned .form-row .help{margin-top:7px;color:#516b83;font-size:13px}
+#content .aligned .form-row :is(.vTextField,.vURLField,input[type=email],input[type=password],input[name=username],textarea:not(.tinymce),select:not([multiple])){width:100%;max-width:100%;box-sizing:border-box}
+#content .aligned .form-row input:not([type=checkbox],[type=radio],[type=file]),#content .aligned .form-row select,#content .aligned .form-row textarea{min-height:42px;border:1px solid #c9daea;background:#fcfdff;margin-inline:0}
+#content .aligned .form-row .related-widget-wrapper{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#content .aligned .form-row .related-widget-wrapper select{flex:1;min-width:120px}
+#content .aligned .form-row .errorlist{color:#a42c38}
+#content .aligned .form-row.errors :is(input,textarea,select){border-color:#b52f49}
+#content .aligned .form-row :is(.vjDateField,.vDateField,.vTimeField){width:150px;direction:ltr}
+#content .aligned .form-row:has(.vjDateField) .flex-container{display:block}
+#content .aligned .form-row:has(.vjDateField) label{display:block;margin-bottom:8px}
+#content .aligned .form-row .time{margin-top:8px}
+#content .aligned .form-row .selector{max-width:100%;float:none}
+#content .aligned .form-row .selector select{width:100%}
+#content .module .selector h2{color:#143e64;background:#eaf3fc}
+#content .inline-group .module{overflow:auto}
+@media(max-width:767px){
+#content .panel-title h1{font-size:20px}
+#content .panel-title .object-tools a{font-size:13px;padding:9px 10px}
+#content #changelist #toolbar,#content #changelist .actions,.panel-query{padding:12px}
+.panel-filters{width:100%}
+#content .panel-filters label{display:grid;flex:1 1 124px}
+#content .panel-filters select{min-width:0;max-width:100%}
+#content #changelist .actions label{flex:1 1 185px;gap:4px}
+#content #changelist .actions select{width:100%;max-width:100%}
+#content #changelist .actions .button{align-self:end}
+#content #changelist .action-counter{width:100%}
+#content .submit-row :is(input,a){width:100%;flex:auto}
+#content .aligned .form-row .selector :is(.selector-available,.selector-chosen){width:100%;max-width:100%}
+}
+#content .aligned .selector :is(.selector-available-title,.selector-chosen-title){background:#eaf3fc;color:#153957;border-color:#cdddeb;padding:12px}
+#content .aligned .selector .helptext{color:#4d6780;font:400 13px/1.8 var(--font-family-primary);margin:4px 0}
+#content .selector .selector-filter{display:flex;align-items:center;gap:6px}
+#content .aligned .selector .selector-filter input{min-width:0;flex:1}
+#content .aligned .form-row .selector select{min-height:220px;padding:8px;line-height:2}
+#content .selector select option{padding:5px 8px}
+#content .aligned .selector button{letter-spacing:0;font:600 14px var(--font-family-primary)}
+#content .aligned .selector :is(.selector-available,.selector-chosen){min-width:0}
+#content .aligned .form-row label.required{white-space:normal}
+
+#content .panel-title .object-tools .historylink{background:#fff;color:#135a9d}
+#content .aligned .form-row .help a{color:#0959a4}
+#content fieldset.module{border:1px solid #dfe8f1}
+#content .actions .button{margin-inline:0}
+@media(max-width:767px){
+#content #changelist .actions{align-items:flex-end}
+#content #changelist .actions label{display:grid;grid-template-columns:minmax(0,1fr)}
+#content #changelist .actions .button{margin:0}
+#content .aligned .form-row .selector select{min-height:160px}
+}
+#content #changelist .actions{box-sizing:border-box;width:100%;margin:0}

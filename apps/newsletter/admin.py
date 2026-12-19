@@ -1,4 +1,6 @@
+import uuid
 from django.contrib import admin
+from django.utils import timezone
 
 from .models import Delivery, EmailText, Subscriber
 
@@ -8,12 +10,32 @@ class SubscriberAdmin(admin.ModelAdmin):
     list_display = ["email", "date_joint", "unsubscribed"]
     list_filter = ["unsubscribed"]
     search_fields = ["email"]
+    readonly_fields = ["date_joint", "date_unsubscribed"]
+
+    def save_model(self, request, obj, form, change):
+        if "unsubscribed" in form.changed_data:
+            obj.date_unsubscribed = timezone.now() if obj.unsubscribed else None
+            if not obj.unsubscribed:
+                obj.unique_id = uuid.uuid4()
+        super().save_model(request, obj, form, change)
+        if obj.unsubscribed:
+            Delivery.objects.filter(
+                recipient=obj, status__in=["pending", "failed"]
+            ).update(status="skipped")
 
 
 @admin.register(EmailText)
 class IssueAdmin(admin.ModelAdmin):
     list_display = ["subject", "scheduled_for", "sent_at", "archived"]
     actions = ["queue", "cancel"]
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        if "scheduled_for" in form.base_fields:
+            form.base_fields[
+                "scheduled_for"
+            ].label = "زمان ارسال (تاریخ میلادی، ساعت تهران)"
+        return form
 
     @admin.action(description="لغو ارسال‌های باقیمانده", permissions=["change"])
     def cancel(self, request, queryset):

@@ -76,7 +76,7 @@ class Comment(models.Model):
     post = models.ForeignKey(BlogPost, verbose_name="نوشته", on_delete=models.CASCADE)
 
     def __str__(self):
-        return "post number" + str(self.post.id) + " -  " + str(self.id)
+        return f"{self.author_name} | {self.text[:55]}"
 
 
 class Reply(models.Model):
@@ -103,11 +103,4 @@ class Reply(models.Model):
     )
 
     def __str__(self):
-        return (
-            "post number"
-            + str(self.comment.post.id)
-            + " - comment "
-            + str(self.comment.id)
-            + " - "
-            + str(self.id)
-        )
+        return f"{self.author_name} | {self.text[:55]}"
