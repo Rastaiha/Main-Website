@@ -1,7 +1,14 @@
 from django.shortcuts import render
+
 from .models import Term
 
-def get_members(request):
-    terms = Term.objects.all().order_by('-end')
-    context = {'terms':terms}
-    return render(request, 'members/members.html', context)
+
+def members(request):
+    return render(
+        request,
+        "members.html",
+        {
+            "title": "اعضای رستا",
+            "terms": Term.objects.prefetch_related("members").order_by("-end", "-pk"),
+        },
+    )

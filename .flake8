@@ -1,8 +1,0 @@
-[flake8]
-extend-ignore: E501, F541, W293
-exclude =
-    .git,
-    __pycache__,
-    templates,
-    venv
-

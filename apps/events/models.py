@@ -1,58 +1,81 @@
 from django.db import models
-from ckeditor_uploader.fields import RichTextUploadingField
-from PIL import Image
-from io import BytesIO
-from django.core.files.uploadedfile import InMemoryUploadedFile
-import sys
-from Rasta_Web.utils import validate_image_size, validate_file_size
 from django_jalali.db import models as jmodels
+from tinymce.models import HTMLField
+
+from Rasta_Web.utils import validate_image_size
+
+
+def validate_kamva(url):
+    from urllib.parse import urlsplit
+    from django.core.exceptions import ValidationError
+
+    address = urlsplit(url)
+    host = address.hostname or ""
+    if (
+        address.scheme != "https"
+        or address.username is not None
+        or not (host == "kamva.academy" or host.endswith(".kamva.academy"))
+    ):
+        raise ValidationError("لینک رویداد را از https://kamva.academy وارد کنید.")
 
 
 class Event(models.Model):
-    name = models.CharField(max_length=200, null=False, blank=False)
-    poster = models.ImageField(upload_to='event_posters/', null=False, blank=False, validators=[validate_image_size])
-    summary = models.TextField(null=True, blank=True)
-    teaser_link = models.URLField(null=True, blank=True)
-    description = RichTextUploadingField(null=False, blank=False)
-    location = models.CharField(max_length=100, null=False, blank=False)
-    date = jmodels.jDateTimeField(null=False, blank=False)
+    class Meta:
+        verbose_name = "رویداد"
+        verbose_name_plural = "رویدادها"
 
-    def save(self, *args, **kwargs):
-        im1 = Image.open(self.poster)
-        output1 = BytesIO()
-        im1 = im1.resize((300, 400))
-        im1.save(output1, format='png', quality=100)
-        output1.seek(0)
-        self.poster = InMemoryUploadedFile(output1, 'ImageField',
-                                           "%s.jpg" % self.poster.name.split('.')[0], 'image/jpeg',
-                                           sys.getsizeof(output1), None)
-        super(Event, self).save(*args, **kwargs)
+    kamva_url = models.URLField(
+        "لینک رویداد در کاموا",
+        blank=True,
+        max_length=500,
+        validators=[validate_kamva],
+        help_text="برای برداشتن دکمهٔ کاموا این فیلد را خالی بگذارید.",
+    )
+    name = models.CharField(verbose_name="نام", max_length=200, null=False, blank=False)
+    poster = models.ImageField(
+        verbose_name="پوستر",
+        upload_to="event_posters/",
+        null=False,
+        blank=True,
+        validators=[validate_image_size],
+    )
+    month_only = models.BooleanField("نمایش فقط ماه و سال", default=False)
+    summary = models.TextField(verbose_name="خلاصه", null=True, blank=True)
+    teaser_link = models.URLField(
+        verbose_name="لینک ویدئوی معرفی", null=True, blank=True
+    )
+    description = HTMLField(verbose_name="شرح رویداد", null=False, blank=False)
+    location = models.CharField(
+        verbose_name="محل برگزاری", max_length=100, null=False, blank=False
+    )
+    date = jmodels.jDateTimeField(verbose_name="زمان برگزاری", null=False, blank=False)
 
     def __str__(self):
         return self.name
 
-    def get_persian_month(self):
-        months = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند']
-        return months[self.date.month - 1]
-
-    def get_persian_year(self):
-        translate_table = str.maketrans('1234567890', '۱۲۳۴۵۶۷۸۹۰')
-        return str(self.date.year).translate(translate_table)
-
-#
-# class Document(models.Model):
-#     caption = models.CharField(max_length=200, null=False, blank=False)
-#     file = models.FileField(null=False, blank=False, upload_to='event_documents/', validators=[validate_file_size])
-#     event = models.ForeignKey(Event, on_delete=models.CASCADE)
-#
-#     def __str__(self):
-#         return str(self.event) + ' - ' + str(self.file.name)
-
 
 class EventPhoto(models.Model):
-    photo = models.ImageField(upload_to='event_photos/', null=False, blank=False, validators=[validate_image_size])
-    event = models.ForeignKey(Event, on_delete=models.CASCADE)
-    caption = models.CharField(max_length=300, null=True, blank=True)
+    class Meta:
+        verbose_name = "عکس رویداد"
+        verbose_name_plural = "عکس‌های رویدادها"
+
+    home_order = models.PositiveSmallIntegerField(
+        "اولویت در صفحهٔ اصلی",
+        null=True,
+        blank=True,
+        help_text="عدد کوچک‌تر زودتر نمایش داده می‌شود. برای حذف از نمایش ویژه خالی بگذارید.",
+    )
+    photo = models.ImageField(
+        verbose_name="تصویر",
+        upload_to="event_photos/",
+        null=False,
+        blank=False,
+        validators=[validate_image_size],
+    )
+    event = models.ForeignKey(Event, verbose_name="رویداد", on_delete=models.CASCADE)
+    caption = models.CharField(
+        verbose_name="توضیح تصویر", max_length=300, null=True, blank=True
+    )
 
     def __str__(self):
-        return str(self.event) + ' - ' + str(self.photo.name)
+        return str(self.event) + " - " + str(self.photo.name)

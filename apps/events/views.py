@@ -1,77 +1,51 @@
-from django.contrib.contenttypes.models import ContentType
-from django.shortcuts import render
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, render
 
-from apps.doc.models import Document
-from apps.events.models import *
+from apps.doc.views import attachments
+
+from .models import Event
 
 
-def get_events(request):
-    context = {}
-    events = Event.objects.order_by('-date')
-    context['events'] = [
+def listing(request):
+    events = Event.objects.order_by("-date", "-pk")
+    q = request.GET.get("q", "").strip()[:100]
+    if q:
+        events = events.filter(name__icontains=q)
+    return render(
+        request,
+        "list.html",
         {
-            'id': event.id,
-            'name': event.name,
-            'poster': event.poster,
-            'year': event.get_persian_year(),
-            'month': event.get_persian_month(),
-            'summary': event.summary,
-            'location': event.location
-        } for event in events]
-
-    return render(request, 'events/events.html', context)
+            "title": "رویدادها",
+            "q": q,
+            "page": Paginator(events, 9).get_page(request.GET.get("page")),
+        },
+    )
 
 
-def get_single_event(request, eve_id):
-    try:
-        event = Event.objects.get(id=eve_id)
-    except Event.DoesNotExist:
-        response = render(request, 'base/404.html')
-        response.status_code = 404
-        return response
-
-    context = {
-        'event': event,
-        'year': event.get_persian_year(),
-        'month': event.get_persian_month(),
-        'docs': get_docs(event),
-    }
-
-    if event.teaser_link:
-        link = event.teaser_link.split('/')
-        teaser_url = 'https://www.aparat.com/video/video/embed/videohash/' + str(link[-1]) + '/vt/frame'
-        context['teaser_url'] = teaser_url
-
-    return render(request, 'events/single_event.html', context)
+def detail(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+    return render(
+        request,
+        "detail.html",
+        {
+            "title": event.name,
+            "event": event,
+            "docs": attachments(event),
+            "album": event.eventphoto_set.exists(),
+        },
+    )
 
 
-def get_photos(request, eve_id):
-    try:
-        event = Event.objects.get(id=eve_id)
-    except Event.DoesNotExist:
-        response = render(request, 'base/404.html')
-        response.status_code = 404
-        return response
-    photos = EventPhoto.objects.filter(event=event)
-    context = {
-        'event_name': event.name,
-        'event_id': event.id,
-        'photos': list(photos)
-    }
-    return render(request, 'events/album.html', context)
-
-
-
-
-def get_docs(event):
-    docs = Document.objects.filter(content_type=ContentType.objects.get_for_model(Event).id, object_id=event.id)
-    return [(doc, get_doc_type(doc)) for doc in docs]
-
-
-def get_doc_type(doc):
-    ext = doc.file.name.split('.')[-1]
-    if ext in ['zip', 'pdf']:
-        return ext
-    if ext in ['doc', 'docx']:
-        return 'doc'
-    return 'file'
+def album(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+    return render(
+        request,
+        "album.html",
+        {
+            "title": "تصاویر " + event.name,
+            "event": event,
+            "page": Paginator(event.eventphoto_set.order_by("pk"), 18).get_page(
+                request.GET.get("page")
+            ),
+        },
+    )

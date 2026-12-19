@@ -1,0 +1,31 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if title %}{{ title }} | {% endif %}رستا · جمع علمی‌ترویجی</title>
+<link rel="icon" href="{% static 'logo405-04.svg' %}">
+{% include "fonts.html" %}
+<link rel="stylesheet" href="{% static 'site.css' %}">
+<script defer src="{% static 'site.js' %}"></script>
+</head><body data-fallback="{% static 'missing.png' %}">
+<a class="skip" href="#main">رفتن به محتوا</a>
+<header><div class="wrap bar">
+<a class="logo" href="/"><img src="{% static 'logo405-03.svg' %}" alt="رستا"></a>
+<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="فهرست"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+<nav id="nav">
+<a href="/" {% if request.path == '/' %}class="active"{% endif %}>خانه</a>
+<a href="/events/" {% if '/events/' in request.path %}class="active"{% endif %}>رویدادها</a>
+<a href="/blog/" {% if '/blog/' in request.path %}class="active"{% endif %}>وبلاگ</a>
+<a href="/members/" {% if '/members/' in request.path %}class="active"{% endif %}>اعضای رستا</a>
+<a href="/#about">دربارهٔ رستا</a>
+</nav>
+<a class="btn contact" href="/contact_us/"><svg viewBox="0 0 24 24"><path d="M20 14a4 4 0 0 1-4 4h-5l-6 4v-5a4 4 0 0 1-2-3V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4zM7 9h9m-9 4h5"/></svg>تماس با ما</a>
+</div></header>
+<main id="main">
+{% for message in messages %}<p role="status" class="wrap notice">{{ message }}</p>{% endfor %}
+{% block main %}<section class="wrap block"><h1>{{ title }}</h1>{% block content %}{% endblock %}</section>{% endblock %}
+</main>
+<footer><div class="wrap"><div class="row"><div><h2>خبرنامهٔ رستا</h2>از کارگاه‌های بعدی و نوشته‌های تازه باخبر شوید.</div>
+<form action="{% url 'subscribe' %}" method="post" class="inline">{% csrf_token %}<input type="hidden" name="web" value="1"><input aria-label="ایمیل خبرنامه" placeholder="ایمیل شما" type="email" name="email" autocomplete="email" required><button>عضو می‌شوم</button></form></div>
+<div class="row bottom"><a href="/"><img width="34" alt="رستا" src="{% static 'logo405-04.svg' %}"></a><a href="/events/">رویدادها</a><a href="/blog/">وبلاگ</a><a href="/members/">اعضا</a><a href="/contact_us/">تماس با ما</a><a href="https://www.instagram.com/rastaiha/">اینستاگرام</a><a href="https://www.aparat.com/Rastaiha">آپارات</a><a href="https://virgool.io/rastaiha">ویرگول</a><a href="https://t.me/rastaiha">تلگرام رستا {% include 'arrow.html' with direction='external' only %}</a></div>
+<small class="copyright">© تمامی حقوق این وب‌سایت متعلق به جمع علمی‌ترویجی رستا است.</small></div></footer>
+</body></html>

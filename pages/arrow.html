@@ -1,0 +1,7 @@
+<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+{% if direction == 'right' %}<path d="M4 12h16m-7-7 7 7-7 7"/>
+{% elif direction == 'down' %}<path d="M12 4v16m-7-7 7 7 7-7"/>
+{% elif direction == 'external' %}<path d="M5 19 19 5M7 5h12v12"/>
+{% elif direction == 'download' %}<path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/>
+{% else %}<path d="M20 12H4m7-7-7 7 7 7"/>{% endif %}
+</svg>

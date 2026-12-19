@@ -1,0 +1,68 @@
+x-app: &app
+  build: .
+  env_file: .env
+  volumes:
+    - uploads:/app/media
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${RASTA_WEB_DB_USER:?}
+      POSTGRES_PASSWORD: ${RASTA_WEB_DB_PASS:?}
+      POSTGRES_DB: ${RASTA_WEB_DB_NAME:?}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  migrate:
+    <<: *app
+    command: python manage.py migrate --noinput
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    environment:
+      TRUST_CADDY: "1"
+    restart: unless-stopped
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  worker:
+    restart: unless-stopped
+    <<: *app
+    command: python manage.py deliver --loop
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  backup:
+    <<: *app
+    command: python manage.py backup_site --daily
+    restart: unless-stopped
+    volumes:
+      - uploads:/app/media:ro
+      - snapshots:/app/backups
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - uploads:/app/media:ro
+      - certs:/data
+volumes:
+  uploads:
+  database:
+  certs:
+  snapshots:

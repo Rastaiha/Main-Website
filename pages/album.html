@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block content %}
+<a href="{% url 'event' event.pk %}" class="back">{% include 'arrow.html' with direction='right' only %}برگشت به رویداد</a>
+<div class="cards">{% for pic in page %}
+<a href="{% if pic.photo %}{{ pic.photo.url }}{% else %}/static/missing.png{% endif %}">{% include 'image.html' with file=pic.photo alt=event.name only %}{{ pic.caption|default:'' }}</a>
+{% empty %}<p>هنوز عکسی ثبت نشده.</p>{% endfor %}</div>
+{% include 'pager.html' %}{% endblock %}

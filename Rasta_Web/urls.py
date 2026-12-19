@@ -1,51 +1,38 @@
-"""Rasta_Web URL Configuration
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/3.0/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
-from django.contrib import admin
-from django.urls import path, include
-
-import Rasta_Web
-from apps.doc.views import doc_downloader
-from apps.intro import urls as intro_urls
-from apps.doc import urls as doc_url
-from apps.contact_us import urls as contact_us_urls
-from apps.blog import urls as blog_url
-from apps.events import urls as events_url
-from apps.newsletter import urls as newsletter_url
-from apps.shortener import urls as shortener_urls
-from apps.members import urls as members_urls
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
 
+from apps.blog import views as blog
+from apps.contact_us.views import contact
+from apps.doc.views import download
+from apps.doc.editor import upload
+from apps.events import views as events
+from apps.intro import views as home
+from apps.members.views import members
+from apps.newsletter import views as mail
+from apps.shortener.views import go
 
+admin.site.site_header = "مدیریت رستا"
+admin.site.site_title = "رستا"
+admin.site.index_template = "admin/overview.html"
 urlpatterns = [
-    path('admin_chi/', admin.site.urls),
-    path('ckeditor/', include('ckeditor_uploader.urls')),
-    path('contact_us/', include(contact_us_urls)),
-    path('events/', include(events_url)),
-    path('blog/', include(blog_url)),
-    path('download/', doc_downloader),
-    path('newsletter/', include(newsletter_url)),
-    path('doc/', include(doc_url)),
-    path('', include(intro_urls)),
-    path('go/', include(shortener_urls)),
-    path('members/',include(members_urls))
-] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL,
-                          document_root=settings.MEDIA_ROOT)
-
-handler404 = 'Rasta_Web.views.handler404'
+    path("", home.index, name="home"),
+    path("events/", events.listing, name="events"),
+    path("events/<int:pk>/", events.detail, name="event"),
+    path("events/<int:pk>/album/", events.album, name="album"),
+    path("blog/", blog.listing, name="blog"),
+    path("blog/submit_c_r/", blog.submit, name="submit"),
+    path("blog/posts/<int:pk>/<str:rest>/", blog.detail, name="post"),
+    path("blog/<str:category>/", blog.listing, name="category"),
+    path("members/", members, name="members"),
+    path("contact_us/", contact, name="contact"),
+    path("doc/download/<int:pk>/", download, name="download"),
+    path("download/", download),
+    path("go/<str:code>/", go, name="go"),
+    path("notify", mail.subscribe, name="subscribe"),
+    path("newsletter/unsubscribe/<uuid:uid>/", mail.unsubscribe, name="unsubscribe"),
+    path("admin_chi/insert-image/", upload, name="editor_upload"),
+    path("admin_chi/", admin.site.urls),
+    path("tinymce/", include("tinymce.urls")),
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

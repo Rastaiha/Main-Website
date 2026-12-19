@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}
+<form class="inline search"><input name="q" value="{{ q }}" placeholder="جست‌وجو در {{ title }}" aria-label="عبارت جست‌وجو" maxlength="100"><button>جست‌وجو</button></form>
+{% if blog %}<div class="tabs"><a {% if not category %}class="active"{% endif %} href="/blog/">همه</a>{% for c in categories %}<a {% if category == c.url %}class="active"{% endif %} href="{% url 'category' c.url %}">{{ c.title }} ({{ c.total|fa }})</a>{% endfor %}</div>{% endif %}
+<div class="cards">{% for item in page %}{% include 'card.html' %}{% empty %}<p>چیزی پیدا نشد. {% if q %}<a href="{{ request.path }}">حذف جست‌وجو</a>{% endif %}</p>{% endfor %}</div>
+{% include 'pager.html' %}{% endblock %}

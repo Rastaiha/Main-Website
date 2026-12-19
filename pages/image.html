@@ -1,0 +1,3 @@
+{% load static %}<img {% if style %}class="{{ style }}"{% endif %} loading="lazy"
+{% if file %}src="{{ file.url }}" alt="{{ alt|default:'' }}"
+{% else %}src="{% static 'missing.png' %}" data-missing="1" alt="این عکس یافت نشده است. جایگزینش کنید."{% endif %}>

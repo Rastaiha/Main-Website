@@ -1,0 +1,4 @@
+{% if page.has_other_pages %}<div class="actions">
+{% if page.has_previous %}<a href="?q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}">{% include 'arrow.html' with direction='right' only %}قبلی</a>{% endif %}
+{{ page.number|fa }} از {{ page.paginator.num_pages|fa }}
+{% if page.has_next %}<a href="?q={{ q|urlencode }}&amp;page={{ page.next_page_number }}">بعدی{% include 'arrow.html' with direction='left' only %}</a>{% endif %}</div>{% endif %}
