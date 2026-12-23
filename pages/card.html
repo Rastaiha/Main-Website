@@ -1,0 +1,13 @@
+<article class="card{% if item.name %} event-card{% endif %}">
+{% if item.name %}
+<a href="{% url 'event' item.pk %}">
+{% include 'image.html' with file=item.poster style='poster' alt=item.name only %}
+<div class="info"><small>{{ item|event_date }}{% if item.location %} · {{ item.location }}{% endif %}</small>
+<h3>{{ item.name }}</h3>
+{% else %}
+<a href="{% url 'post' item.pk item.title|slugify_fa %}">
+{% include 'image.html' with file=item.photo only %}
+<div class="info"><small>{{ item.publish_date|solar }} {% for cat in item.categories.all %} · {{ cat.title }}{% endfor %}</small>
+<h3>{{ item.title }}</h3>
+{% endif %}
+<p>{{ item.summary|default:''|truncatechars:105 }}</p></div></a></article>

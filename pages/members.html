@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block content %}
+{% for term in terms %}<h2>{{ term.name }}</h2><div class="people">{% for m in term.members.all %}<article>
+{% include 'image.html' with file=m.photo_visible alt=m.name only %}
+<h3>{{ m.name }}</h3><div>{{ m.role|default:'' }}</div><small>{{ m.education }}</small>
+{% if m.photo_hidden %}<button class="swap" data-src="{{ m.photo_hidden.url }}">تغییر عکس</button>{% endif %}</article>{% endfor %}</div>
+{% empty %}<p>فهرست اعضا هنوز منتشر نشده.</p>{% endfor %}{% endblock %}

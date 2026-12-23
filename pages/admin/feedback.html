@@ -1,0 +1,4 @@
+{% extends "admin/change_form.html" %}
+{% block submit_buttons_bottom %}{{ block.super }}
+{% if has_change_permission and not original.answered_at %}<div class="submit-row"><input type="submit" name="_reply" value="ذخیره و ارسال پاسخ به ایمیل فرستنده"></div>{% endif %}
+{% endblock %}

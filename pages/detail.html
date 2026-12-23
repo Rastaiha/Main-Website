@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block main %}<article class="wrap narrow block">
+{% if event %}<a href="/events/" class="back">{% include 'arrow.html' with direction='right' only %}رویدادها</a><h1>{{ title }}</h1><p>{{ event|event_date }}{% if not event.month_only %} · ساعت {{ event.date|clock }}{% endif %}{% if event.location %} · {{ event.location }}{% endif %}</p>
+{% if event.kamva_url %}<p><a class="btn" href="{{ event.kamva_url }}" rel="noopener" target="_blank">مشاهدهٔ رویداد در کاموا {% include 'arrow.html' with direction='external' only %}</a></p>{% endif %}
+{% include 'image.html' with file=event.poster style='cover' alt=title only %}
+<div class="prose">{{ event.description|rich }}</div>
+<div class="actions">{% if album %}<a class="btn" href="{% url 'album' event.pk %}">آلبوم تصاویر</a>{% endif %}{% if event.teaser_link %}<a href="{{ event.teaser_link }}">تماشای ویدئو {% include 'arrow.html' with direction='external' only %}</a>{% endif %}</div>
+{% else %}<a href="/blog/" class="back">{% include 'arrow.html' with direction='right' only %}وبلاگ</a><h1>{{ title }}</h1><p>{{ post.publish_date|solar }} {% for c in post.categories.all %} · <a href="{% url 'category' c.url %}">{{ c.title }}</a>{% endfor %}</p>
+{% include 'image.html' with file=post.photo style='cover' only %}
+{% if post.text %}<div class="prose">{{ post.text|rich }}</div>{% else %}<p>{{ post.summary }}</p><p class="notice">متن کامل این نوشته در آرشیو فعلی در دسترس نیست.</p>{% endif %}{% endif %}
+{% for doc in docs %}<p><a download href="{% url 'download' doc.pk %}">{% include 'arrow.html' with direction='download' only %} دریافت {{ doc.caption }}</a></p>{% endfor %}
+{% if post %}<hr><h2>دیدگاه‌ها</h2>
+{% for comment in page %}<section class="comment"><b>{{ comment.author_name }}</b> · {{ comment.date_time|solar }}<p>{{ comment.text|linebreaksbr }}</p>
+{% for answer in comment.answers %}<blockquote><b>{{ answer.author_name }}</b>{% if answer.is_admin_reply %} · تیم رستا{% endif %}<p>{{ answer.text|linebreaksbr }}</p></blockquote>{% endfor %}
+<details><summary>پاسخ به {{ comment.author_name }}</summary>{% include 'discussion.html' with parent=comment %}</details></section>
+{% empty %}<p>اولین دیدگاه را بنویسید.</p>{% endfor %}{% include 'pager.html' %}
+{% include 'discussion.html' %}{% endif %}</article>{% endblock %}

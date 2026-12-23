@@ -2,4 +2,5 @@ from django.apps import AppConfig
 
 
 class IntroConfig(AppConfig):
-    name = 'intro'
+    verbose_name = "صفحهٔ اصلی"
+    name = "apps.intro"

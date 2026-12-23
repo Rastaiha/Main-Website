@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}{% if done %}<p>عضویت شما لغو شد.</p>{% else %}<form method="post">{% csrf_token %}<button>عضویتم را لغو کن</button></form>{% endif %}{% endblock %}

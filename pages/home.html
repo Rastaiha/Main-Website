@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block main %}
+<section class="hero"><div class="wrap"><div class="copy">
+<div class="eyebrow"><span></span> جمع علمی‌ترویجی رستا</div>
+<h1>با هم سؤال بپرسیم،<br>با هم <em>کشف کنیم.</em></h1>
+<p>در رستا، دانشجوها و دانش‌آموزها کنار هم با بازی، آزمایش و گفت‌وگو راه‌های تازه‌ای برای حل مسئله پیدا می‌کنند.</p>
+<div class="actions"><a class="btn" href="/events/">دیدن رویدادها {% include 'arrow.html' with direction='left' only %}</a><a href="#about">آشنایی با رستا {% include 'arrow.html' with direction='down' only %}</a></div>
+</div>
+{% if gallery %}
+<section class="snapshots" aria-label="قاب‌هایی از رستا">
+  <div class="print-stack">
+    <div class="seal"><img src="{% static 'logo405-04.svg' %}" alt="رستا"></div>
+    <div class="prints" aria-live="polite">
+      {% for photo in gallery %}
+      <a class="print" href="{% url 'album' photo.event_id %}" {% if not forloop.first %}hidden{% endif %}>
+        <img src="{{ photo.photo.url }}" alt="{{ photo.caption|default:photo.event.name }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+        <span>{{ photo.event.name }} {% include 'arrow.html' with direction='external' only %}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% if gallery|length > 1 %}
+    <div class="switches" hidden>
+      <button type="button" aria-label="عکس قبلی" data-step="-1">{% include 'arrow.html' with direction='right' only %}</button>
+      <button type="button" aria-label="عکس بعدی" data-step="1">{% include 'arrow.html' with direction='left' only %}</button>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% else %}<img class="brand-only" src="{% static 'logo405-03.svg' %}" alt="رستا">{% endif %}
+</div></section>
+{% if feature %}<section class="wrap block feature">{% include 'image.html' with file=feature.poster only %}<div><h2>{{ feature.title }}</h2>{{ feature.intro|rich }}<a class="btn" href="{{ feature.button_link }}">{{ feature.button_name }}</a></div></section>{% endif %}
+<section class="wrap block"><div class="row"><h2>تازه‌ترین رویدادها</h2><a href="/events/">همهٔ رویدادها {% include 'arrow.html' with direction='left' only %}</a></div>
+<div class="cards">{% for item in events %}{% include 'card.html' %}{% empty %}<p>هنوز رویدادی منتشر نشده.</p>{% endfor %}</div></section>
+<section class="tint"><div class="wrap block"><div class="row"><h2>از وبلاگ رستا</h2><a href="/blog/">همهٔ نوشته‌ها {% include 'arrow.html' with direction='left' only %}</a></div>
+<div class="cards">{% for item in posts %}{% include 'card.html' %}{% empty %}<p>هنوز نوشته‌ای منتشر نشده.</p>{% endfor %}</div></div></section>
+<section class="wrap block about" id="about"><h2>دربارهٔ رستا</h2>
+{% if intro %}{{ intro.intro|rich }}{% else %}<p>در رستا دانشجوها و دانش‌آموزان کنار هم مسئله طرح می‌کنند، ایده‌ها را می‌آزمایند و تجربه‌هایشان را به اشتراک می‌گذارند.</p>{% endif %}
+<div class="actions"><a class="btn" href="/members/">اعضای رستا</a>{% if intro.video_url %}<a href="{{ intro.video_url }}">تماشای ویدئوی رستا {% include 'arrow.html' with direction='external' only %}</a>{% endif %}</div></section>
+{% endblock %}

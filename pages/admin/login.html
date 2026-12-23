@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}{% load static %}
+{% block bodyclass %}signin{% endblock %}
+{% block header %}{% endblock %}{% block nav-breadcrumbs %}{% endblock %}{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<div class="entry">
+<form id="login-form" method="post" action="{{ app_path }}">{% csrf_token %}
+<img src="{% static 'logo405-03.svg' %}" alt="رستا">
+<h1>ورود به پنل مدیریت</h1>
+{% if form.non_field_errors %}<p role="alert">نام کاربری یا رمز عبور درست نیست یا این حساب دسترسی مدیریت ندارد.</p>{% endif %}
+<label for="id_username">نام کاربری</label>{{ form.username }}{{ form.username.errors }}
+<label for="id_password">رمز عبور</label>
+<div class="pass">{{ form.password }}<button type="button" id="reveal" aria-controls="id_password" aria-pressed="false">نمایش</button></div>{{ form.password.errors }}
+<input type="hidden" name="next" value="{{ next }}">
+<input type="submit" value="ورود به پنل">
+<a href="/">بازگشت به سایت رستا ←</a>
+</form>
+<div class="wing" aria-hidden="true"><img src="{% static 'logo405-04.svg' %}" alt=""></div>
+</div>{% endblock %}

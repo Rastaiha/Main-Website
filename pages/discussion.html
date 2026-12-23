@@ -1,0 +1,6 @@
+<form class="stack" method="post" action="{% url 'submit' %}">{% csrf_token %}
+{% if parent %}<input type="hidden" name="comment" value="{{ parent.pk }}">{% else %}<input type="hidden" name="post" value="{{ post.pk }}">{% endif %}
+<label>نام<input name="author_name" maxlength="100" required></label>
+<label>ایمیل (منتشر نمی‌شود)<input dir="ltr" type="email" name="email" required></label>
+<label>متن دیدگاه<textarea rows="4" name="text" maxlength="500" required></textarea></label>
+<button>ارسال {% if parent %}پاسخ{% else %}دیدگاه{% endif %}</button></form>

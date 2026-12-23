@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% block bodyclass %}overview{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+{% overview user as panel %}
+<div class="dash">
+<div class="dash-head"><div><p>{{ panel.today|solar }}</p><h1>مدیریت رستا</h1></div>
+<div class="new-links">{% if perms.events.add_event %}<a href="{% url 'admin:events_event_add' %}">＋ رویداد جدید</a>{% endif %}{% if perms.blog.add_blogpost %}<a href="{% url 'admin:blog_blogpost_add' %}">＋ نوشتهٔ جدید</a>{% endif %}</div></div>
+<div class="admin-grid">
+{% for heading,count,url,rows in panel.collections %}
+<section><header><h2>{{ heading }} <b>{{ count|fa }}</b></h2><a href="{{ url }}">مشاهدهٔ همه ←</a></header>
+{% for title,date,edit in rows %}<a class="task" href="{{ edit }}"><span>{{ title }}</span><small>{{ date }}</small></a>
+{% empty %}<p>هنوز موردی ثبت نشده است.</p>{% endfor %}</section>
+{% endfor %}
+{% if panel.tasks %}<section><h2>نیاز به پیگیری</h2>
+{% for label,count,url in panel.tasks %}<a class="task" href="{{ url }}">{{ label }}<b>{{ count|fa }}</b></a>{% endfor %}</section>{% endif %}
+{% if panel.series %}<section><header><h2>بازدید ۷ روز اخیر</h2><span>{{ panel.errors|fa }} خطای سرور</span></header>
+{% if panel.views %}
+<p><strong>{{ panel.views|fa }}</strong> بازدید صفحه</p>
+<div class="bars" dir="ltr">{% for day,n,percent in panel.series %}
+<div><b>{{ n|fa }}</b><i style="height:{{ percent }}%"></i><span>{{ day|fa }}</span></div>{% endfor %}</div>
+{% else %}<p class="empty">هنوز بازدیدی ثبت نشده است.<br>بازدید مدیران در آمار حساب نمی‌شود.</p>{% endif %}</section>{% endif %}
+</div>
+{% if not app_list %}<p>هنوز دسترسی مدیریت بخش‌های سایت را ندارید.</p>{% endif %}
+</div>{% endblock %}
